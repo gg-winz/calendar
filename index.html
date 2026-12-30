@@ -230,9 +230,12 @@
   .list .tip { margin-top: 6px; }
   .face { flex: none; display: grid; place-items: center; width: var(--size); height: var(--size); overflow: hidden; border-radius: 50%; background: #1e7a5e; color: #fff; font-size: calc(var(--size) * .45); font-weight: 600; line-height: 1; }
   .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .menu-top .account { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .menu-top #account-change { display: flex; align-items: center; gap: 6px; width: auto; padding: 0; font-weight: 600; white-space: nowrap; border-radius: 8px; }
-  .menu-top #account-change .icon { width: 20px; height: 20px; }
+  .user { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 0 12px 12px 16px; }
+  .user b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .user b:empty { display: none; }
+  .user .soft { overflow-wrap: anywhere; }
+  .user #account-change { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+  .user #account-change:hover { border-color: var(--accent); }
   #toast {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px;
@@ -798,11 +801,13 @@
           document.documentElement.lang = saved.language || document.documentElement.lang;
           const account = document.getElementById('menu-account');
           account.textContent = saved.account;
-          const row = make('span', { className: 'account' });
-          account.replaceWith(row);
-          row.append(face(40), account);
-          meet().then(function () { row.firstChild.replaceWith(face(40)); });
           const button = document.getElementById('account-change');
+          const name = make('b');
+          const user = make('div', { className: 'user' }, [face(40), make('div', {}, [name, account]), button]);
+          document.querySelector('.menu-top').after(user);
+          const greet = function () { name.textContent = saved.name || ''; user.firstChild.replaceWith(face(40)); };
+          greet();
+          meet().then(greet);
           button.replaceChildren(picture('other'), text('change'));
           button.addEventListener('click', function () {
             change().catch(function (error) { if (error.message) { button.textContent = error.message; } });
