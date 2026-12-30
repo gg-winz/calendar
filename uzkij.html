@@ -1996,8 +1996,7 @@ gate.open(function (accountLanguage) {
 
     function connectFields(label) {
       const error = el('p', { class: 'error', role: 'alert' });
-      const connect = el('button', { type: 'button', text: t('Выбрать на Google Диске') });
-      connect.addEventListener('click', function () {
+      const connect = textButton(t('Выбрать на Google Диске'), function () {
         error.textContent = '';
         gate.pick().then(function (id) {
           if (!id) { return; }
