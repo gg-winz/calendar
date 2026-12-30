@@ -5,6 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Salary Calendar">
 <title>Salary Calendar</title>
 <style>
   :root {
@@ -210,7 +215,6 @@
   .enter button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin-top: 10px; padding: 0 16px; border-radius: 12px; font-weight: 600; }
   .enter .google { margin-top: 18px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
   .enter .google:hover { background: #f2f5f4; }
-  .enter .spare { color: var(--accent); }
   .enter .tip { display: flex; gap: 10px; width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; text-align: left; }
   .enter .tip .icon { width: 20px; height: 20px; }
   .list { justify-items: start; text-align: left; padding: 20px; }
@@ -240,6 +244,7 @@
   /* «Заполнить сегодня» того же цвета, что и сегодняшний день в календаре. */
   .primary.today { border: 1px solid var(--now); background: linear-gradient(160deg, var(--now), var(--now-end) 85%) border-box, var(--card); color: var(--ink); }
   .primary.today:hover { border-color: var(--ink); }
+  .beside { display: grid; place-items: center; min-height: 44px; border-radius: 8px; text-decoration: none; }
   #toast {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px;
@@ -549,12 +554,11 @@
         title: 'Календарь смен и зарплаты', intro: 'Войдите в тот аккаунт Google, где лежит ваш календарь. Если календаря ещё нет, он появится там.',
         login: 'Войти через Google', go: 'Продолжить: {0}', pick: 'Выберите аккаунт', other: 'Использовать другой аккаунт', change: 'Сменить аккаунт',
         wait: 'Загружаю календарь…', expired: 'Нужно подтвердить вход', expiredText: 'Google просит подтверждать вход примерно раз в час. Введённое не потеряется.',
+        beside: 'Подтвердить в новой вкладке', done: 'Вход подтверждён. Закройте эту вкладку и вернитесь к календарю.',
         cancel: 'Отмена', notRenewed: 'Вход не подтверждён, запись не сделана. Попробуйте ещё раз.',
-        popup: 'Браузер не дал открыть окно Google. Разрешите всплывающие окна для этой страницы и нажмите ещё раз.',
         scopes: 'Вход выполнен, но без галочки доступа к файлам календарь не откроется. Войдите ещё раз и поставьте её.',
         box: 'Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята. Приложение увидит только свои файлы.',
         boxNew: 'Для нового аккаунта Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята.',
-        spare: 'Войти без отдельного окна',
         again: 'Вход не завершился. Попробуйте ещё раз.',
         noGoogle: 'Не загрузился вход Google. Проверьте интернет и блокировщик рекламы, затем обновите страницу.',
         wrong: 'Вы вошли как {0}, а страница открыта для {1}. Выберите тот же аккаунт или обновите страницу.',
@@ -564,12 +568,11 @@
         title: 'Kalendarz zmian i wynagrodzenia', intro: 'Zaloguj się na konto Google, na którym jest Twój kalendarz. Jeśli jeszcze go nie masz, powstanie właśnie tam.',
         login: 'Zaloguj się przez Google', go: 'Kontynuuj: {0}', pick: 'Wybierz konto', other: 'Użyj innego konta', change: 'Zmień konto',
         wait: 'Ładuję kalendarz…', expired: 'Potwierdź logowanie', expiredText: 'Google prosi o potwierdzenie mniej więcej raz na godzinę. Wpisane dane nie przepadną.',
+        beside: 'Potwierdź w nowej karcie', done: 'Logowanie potwierdzone. Zamknij tę kartę i wróć do kalendarza.',
         cancel: 'Anuluj', notRenewed: 'Logowanie nie zostało potwierdzone, nic nie zapisano. Spróbuj ponownie.',
-        popup: 'Przeglądarka zablokowała okno Google. Zezwól tej stronie na wyskakujące okna i naciśnij ponownie.',
         scopes: 'Zalogowano, ale bez zaznaczenia dostępu do plików kalendarz się nie otworzy. Zaloguj się ponownie i zaznacz to pole.',
         box: 'Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste. Aplikacja zobaczy tylko swoje pliki.',
         boxNew: 'Przy nowym koncie Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste.',
-        spare: 'Zaloguj się bez osobnego okna',
         again: 'Logowanie nie zostało ukończone. Spróbuj ponownie.',
         noGoogle: 'Logowanie Google się nie załadowało. Sprawdź internet i bloker reklam, a potem odśwież stronę.',
         wrong: 'Zalogowano jako {0}, a strona jest otwarta dla {1}. Wybierz to samo konto lub odśwież stronę.',
@@ -579,12 +582,11 @@
         title: 'Shift and pay calendar', intro: 'Sign in to the Google account that holds your calendar. If you don’t have one yet, it will be created there.',
         login: 'Sign in with Google', go: 'Continue: {0}', pick: 'Choose an account', other: 'Use another account', change: 'Switch account',
         wait: 'Loading your calendar…', expired: 'Confirm your sign-in', expiredText: 'Google asks for this about once an hour. What you entered is kept.',
+        beside: 'Confirm in a new tab', done: 'Sign-in confirmed. Close this tab and go back to the calendar.',
         cancel: 'Cancel', notRenewed: 'Sign-in was not confirmed and nothing was saved. Please try again.',
-        popup: 'The browser blocked the Google window. Allow pop-ups for this page and press again.',
         scopes: 'You are signed in, but the calendar can’t open without access to its files. Sign in again and tick that box.',
         box: 'Google will ask about access to files. Tick that box: it starts empty. The app will see only its own files.',
         boxNew: 'For a new account Google will ask about access to files. Tick that box: it starts empty.',
-        spare: 'Sign in without a separate window',
         again: 'Sign-in was not completed. Please try again.',
         noGoogle: 'Google sign-in did not load. Check your connection and ad blocker, then reload the page.',
         wrong: 'You signed in as {0}, but this page is open for {1}. Choose the same account or reload the page.',
@@ -621,37 +623,60 @@
     });
     library.catch(function () {});
 
-    /** Запасной вход в этой же вкладке, если браузер заблокировал окно Google. choose: показать список аккаунтов. */
-    function leave(choose) {
-      const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
-      write(sessionStorage, 'calendar-login', { state: state });
+    /** Адрес входа Google без отдельного окна. choose: показать список аккаунтов. */
+    function address(state, choose) {
       const query = new URLSearchParams({
         client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, ''),
         response_type: 'token', scope: SCOPES.join(' '), include_granted_scopes: 'false', state: state
       });
-      if (choose) { query.set('prompt', 'select_account'); } else { query.set('login_hint', saved.account); }
-      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + query);
+      if (choose || !saved.account) { query.set('prompt', 'select_account'); } else { query.set('login_hint', saved.account); }
+      return 'https://accounts.google.com/o/oauth2/v2/auth?' + query;
     }
 
-    /** Ответ Google после входа в этой вкладке. Возвращает текст ошибки или пустую строку. */
+    function secret() {
+      return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    /** Вход в этой же вкладке: браузер не дал открыть окно Google, или оно ещё не готово. */
+    function leave(choose) {
+      const state = secret();
+      write(sessionStorage, 'calendar-login', { state: state });
+      location.assign(address(state, choose));
+    }
+
+    /**
+     * Ответ Google после входа без окна. Возвращает текст ошибки или пустую строку.
+     * null: это соседняя вкладка, открытая только ради входа, ключ передан той, где человек работает.
+     */
     function arrive() {
       const answer = new URLSearchParams(location.hash.slice(1));
       if (!answer.has('state')) { return ''; }
       history.replaceState(null, '', location.pathname);  // токен не должен остаться в адресе
-      const expected = read(sessionStorage, 'calendar-login').state;
+      const state = answer.get('state');
+      const beside = read(localStorage, 'calendar-renew');
+      const isBeside = Boolean(beside.state) && beside.state === state && beside.until > Date.now();
+      const isHere = read(sessionStorage, 'calendar-login').state === state;
       sessionStorage.removeItem('calendar-login');
-      if (!expected || answer.get('state') !== expected) { return isFresh() ? '' : text('again'); }
-      if (answer.has('error')) { return isFresh() ? '' : text('again'); }
+      if ((!isHere && !isBeside) || answer.has('error')) { return isFresh() ? '' : text('again'); }
       const given = (answer.get('scope') || '').split(' ');
       if (!SCOPES.every(function (scope) { return given.includes(scope); })) { return text('scopes'); }
-      token = { value: answer.get('access_token'), until: Date.now() + Number(answer.get('expires_in')) * 1000 };
+      const fresh = { value: answer.get('access_token'), until: Date.now() + Number(answer.get('expires_in')) * 1000 };
+      if (isBeside) {
+        localStorage.removeItem('calendar-renew');
+        new BroadcastChannel('calendar-renew').postMessage({ state: state, token: fresh });
+        return null;
+      }
+      token = fresh;
       write(sessionStorage, 'calendar', token);
       return '';
     }
 
+    /** Окна Google нет: дальше вход идёт без него, человеку об этом знать не нужно. */
+    function blocked() { return Object.assign(new Error(''), { blocked: true }); }
+
     /** Окно Google. Вызывать прямо из нажатия, иначе браузер его заблокирует. choose: показать список аккаунтов. */
     function ask(choose) {
-      if (!google) { return library.then(function () { throw new Error(text('popup')); }); }
+      if (!google) { return Promise.reject(blocked()); }
       return new Promise(function (resolve, reject) {
         const options = {
           client_id: CLIENT_ID,
@@ -663,7 +688,7 @@
             if (!google.accounts.oauth2.hasGrantedAllScopes.apply(null, [answer].concat(SCOPES))) { reject(new Error(text('scopes'))); return; }
             resolve({ value: answer.access_token, until: Date.now() + Number(answer.expires_in) * 1000 });
           },
-          error_callback: function (error) { reject(new Error(error.type === 'popup_failed_to_open' ? text('popup') : '')); }
+          error_callback: function (error) { reject(error.type === 'popup_failed_to_open' ? blocked() : new Error('')); }
         };
         if (!choose && saved.account) { options.login_hint = saved.account; }
         google.accounts.oauth2.initTokenClient(options).requestAccessToken();
@@ -754,19 +779,39 @@
         box.setAttribute('aria-label', text('expired'));
         box.addEventListener('close', function () { box.remove(); reject(new Error(text('notRenewed'))); });
         cancel.addEventListener('click', function () { box.close(); });
+        const accept = function (fresh) {
+          // Другой аккаунт здесь записал бы день не в тот календарь.
+          return start(fresh.value).then(function (hello) {
+            if (hello.account !== saved.account) { throw new Error(text('wrong', hello.account, saved.account)); }
+            token = fresh;
+            write(sessionStorage, 'calendar', token);
+            resolve();
+            box.close();
+          });
+        };
+        // Окно заблокировано: ссылку в новую вкладку браузер не блокирует, а эта страница с введённым остаётся открытой.
+        const aside = function () {
+          const state = secret();
+          write(localStorage, 'calendar-renew', { state: state, until: Date.now() + 10 * 60 * 1000 });
+          const channel = new BroadcastChannel('calendar-renew');
+          channel.onmessage = function (event) {
+            if (event.data.state !== state) { return; }
+            channel.close();
+            accept(event.data.token).catch(function (error) { problem.textContent = error.message; });
+          };
+          box.addEventListener('close', function () { channel.close(); });
+          const link = make('a', { className: 'primary beside', href: address(state, false), target: '_blank', rel: 'noopener', textContent: text('beside') });
+          go.replaceWith(link);
+          link.focus();
+        };
         go.addEventListener('click', function () {
           go.disabled = true;
           problem.textContent = '';
-          ask(false).then(function (fresh) {
-            // Другой аккаунт здесь записал бы день не в тот календарь.
-            return start(fresh.value).then(function (hello) {
-              if (hello.account !== saved.account) { throw new Error(text('wrong', hello.account, saved.account)); }
-              token = fresh;
-              write(sessionStorage, 'calendar', token);
-              resolve();
-              box.close();
-            });
-          }).catch(function (error) { problem.textContent = error.message; go.disabled = false; });
+          ask(false).then(accept).catch(function (error) {
+            if (error.blocked) { aside(); return; }
+            problem.textContent = error.message;
+            go.disabled = false;
+          });
         });
         document.body.append(box);
         box.showModal();
@@ -814,7 +859,9 @@
           meet().then(greet);
           button.replaceChildren(picture('other'), text('change'));
           button.addEventListener('click', function () {
-            change().catch(function (error) { if (error.message) { button.textContent = error.message; } });
+            change().catch(function (error) {
+              if (error.blocked) { leave(true); } else if (error.message) { button.textContent = error.message; }
+            });
           });
           appTheme.choice = saved.theme;
           appTheme.apply();
@@ -824,21 +871,16 @@
       };
       const show = function (message) {
         const problem = make('p', { className: 'error', textContent: message || '' });
-        // Появляется, только если окно Google не открылось.
-        const spare = make('button', { type: 'button', className: 'spare', hidden: true, textContent: text('spare') });
         const button = function (content, choose, look) {
           const node = make('button', { type: 'button', className: look }, content);
           node.addEventListener('click', function () {
             problem.textContent = '';
-            spare.hidden = true;
-            spare.onclick = function () { leave(choose); };
             ask(choose).then(function (fresh) {
               token = fresh;
               write(sessionStorage, 'calendar', token);
               return enter();
             }).catch(function (error) {
-              problem.textContent = error.message;
-              spare.hidden = error.message !== text('popup');
+              if (error.blocked) { leave(choose); } else { problem.textContent = error.message; }
             });
           });
           return node;
@@ -856,17 +898,17 @@
           picture('logo', 'logo'), title, make('p', { className: 'intro', textContent: text('intro') }),
           problem, button([picture('google'), text('login')], true, 'google')
         ];
-        place.replaceChildren(make('div', { className: saved.account ? 'enter list' : 'enter' }, parts.concat(spare, tip)));
-        library.catch(function (error) { problem.textContent = error.message; spare.hidden = false; spare.onclick = function () { leave(!saved.account); }; });
+        place.replaceChildren(make('div', { className: saved.account ? 'enter list' : 'enter' }, parts.concat(tip)));
       };
       const trouble = arrive();
+      if (trouble === null) { place.textContent = text('done'); window.close(); return; }
       if (!trouble && isFresh()) { enter(); } else { show(trouble); }
     }
 
     let picker = null;
 
-    /** Окно Google со списком таблиц. Выбранную человек этим и открывает приложению: остальные оно не видит. null: ничего не выбрано. */
-    function pick() {
+    /** Окно Google со списком таблиц. Выбранную человек этим и открывает приложению: остальные оно не видит. null: ничего не выбрано. only: показать только этот файл. */
+    function pick(only) {
       picker = picker || new Promise(function (resolve, reject) {
         const script = document.createElement('script');
         script.src = 'https://apis.google.com/js/api.js';
@@ -877,8 +919,10 @@
       return Promise.all([picker, isFresh() ? null : renew()]).then(function () {
         return new Promise(function (resolve) {
           const kit = window.google.picker;
+          const view = new kit.DocsView(kit.ViewId.SPREADSHEETS).setMode(kit.DocsViewMode.LIST);
+          if (only) { view.setFileIds(only); }
           new kit.PickerBuilder()
-            .addView(new kit.DocsView(kit.ViewId.SPREADSHEETS).setMode(kit.DocsViewMode.LIST))
+            .addView(view)
             .setOAuthToken(token.value).setAppId(CLIENT_ID.split('-')[0]).setLocale(saved.language || 'en')
             .setCallback(function (answer) {
               if (answer.action === kit.Action.PICKED) { resolve(answer.docs[0].id); }
@@ -1430,6 +1474,7 @@
     'Сохранено в таблицу': ['Saved to the spreadsheet', 'Zapisano w arkuszu'],
     'Сохранить': ['Save', 'Zapisz'],
     'Сохраняю…': ['Saving…', 'Zapisuję…'],
+    'После кнопки «Включить API» Google покажет один файл. Нажмите на него и на «Выбрать».': ['After you press “Turn the API on”, Google will show one file. Click it, then “Select”.', 'Po naciśnięciu „Włącz API” Google pokaże jeden plik. Kliknij go, a potem „Wybierz”.'],
     'Выбрать на Google Диске': ['Choose on Google Drive', 'Wybierz na Dysku Google'],
     'У меня уже есть такая таблица': ['I already have this spreadsheet', 'Mam już taki arkusz'],
     'Приложение увидит только ту таблицу, которую вы выберете.': ['The app will see only the spreadsheet you choose.', 'Aplikacja zobaczy tylko arkusz, który wybierzesz.'],
@@ -2783,7 +2828,8 @@ gate.open(function (accountLanguage) {
       ]),
       el('ul', { class: 'menu' }, [
         item('language', t('Язык и название'), openSettings),
-        item('history', t('История изменений'), openHistory)
+        item('history', t('История изменений'), openHistory),
+        item('api', 'API', openApi)
       ])
     );
     const footItem = function (picture, name, action) {
@@ -4238,7 +4284,7 @@ gate.open(function (accountLanguage) {
       setQuote('api-info', !answer ? t('Загружаю…') : answer.url ? t('Вставьте адрес и ключ в свою программу.') :
         t('API включён. Осталось один раз настроить его по шагам.'));
     } else {
-      setQuote('api-info', t('Другие программы смогут вести календарь за вас.'),
+      setQuote('api-info', answer.template ? t('После кнопки «Включить API» Google покажет один файл. Нажмите на него и на «Выбрать».') : t('Другие программы смогут вести календарь за вас.'),
         t('Через API другая программа, например MacroDroid на телефоне, может записывать приход и уход, отмечать отпуск и читать часы и зарплату. Для этого нужен приватный ключ.'));
     }
     $('api-ready').hidden = !hasKey;
@@ -4257,7 +4303,7 @@ gate.open(function (accountLanguage) {
     $('api-show').textContent = t('Показать');
     $('api-create').hidden = !answer;
     $('api-error').textContent = '';
-    state.api = { hasKey: hasKey, sure: '' };
+    state.api = { hasKey: hasKey, sure: '', template: answer && answer.template };
     showApiButtons();
   }
 
@@ -4274,7 +4320,10 @@ gate.open(function (accountLanguage) {
       $('api-error').textContent = t('Макросы с прежним ключом перестанут работать.');
       return;
     }
-    askApi(command);
+    if (command !== 'create' || !state.api.template) { askApi(command); return; }
+    $('api-error').textContent = '';
+    gate.pick(state.api.template).then(function (id) { if (id) { askApi(command); } })
+      .catch(function (error) { $('api-error').textContent = errorText(error); });
   }
 
   function askApi(command) {
