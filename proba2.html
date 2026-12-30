@@ -4,7 +4,7 @@
 <style>body{font:16px/1.5 system-ui;max-width:640px;margin:40px auto;padding:0 16px}button{font:inherit;padding:12px 18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}</style></head><body>
 <h1>Проба узкого доступа</h1>
 <p>Страница создаст на Диске папку «Проба узкого доступа» с двумя тестовыми таблицами. Другие файлы она не увидит.</p>
-<button id="go" disabled>Войти через Google</button><p id="state" role="status"></p><pre id="out"></pre>
+<button id="go" disabled>Войти через Google</button> <button id="here">Войти без окна</button><p id="state" role="status"></p><pre id="out"></pre>
 <script>
   const out = document.getElementById('out'), state = document.getElementById('state'), go = document.getElementById('go');
   const SCOPES = ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/userinfo.email'];
@@ -17,6 +17,23 @@
       include_granted_scopes: false,
       callback: function (answer) {
         if (answer.error) { state.textContent = answer.error; return; }
+        run(answer);
+      },
+      error_callback: function (error) { state.textContent = error.type; }
+    };
+    if (hint) { options.login_hint = hint; }
+    google.accounts.oauth2.initTokenClient(options).requestAccessToken();
+  });
+  // Вход без всплывающего окна: Google возвращает сюда же с токеном после #.
+  document.getElementById('here').addEventListener('click', function () {
+    const mark = crypto.randomUUID();
+    sessionStorage.setItem('probe-state', mark);
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: '387363543632-e6p7rl32b2mnmor60dp53s5ih4jftan6.apps.googleusercontent.com', redirect_uri: location.origin + location.pathname, response_type: 'token',
+      scope: SCOPES.join(' '), include_granted_scopes: 'false', prompt: 'select_account', state: mark
+    });
+  });
+  function run(answer) {
         state.textContent = 'Проверяю, до минуты…';
         fetch('https://script.googleapis.com/v1/scripts/AKfycbzrmNUDZZJzXWSscX_I05RHJ11RcdmEGvBaUghCvl5TZoM57DDhDjYeFWnEcCv4NblV8A:run', {
           method: 'POST', headers: { Authorization: 'Bearer ' + answer.access_token, 'Content-Type': 'application/json' },
@@ -29,12 +46,15 @@
           out.textContent = 'scope: ' + answer.scope + '\n' + text;
           state.textContent = 'Готово. Результат ниже, присылать его не нужно.';
         }).catch(function (error) { state.textContent = String(error); });
-      },
-      error_callback: function (error) { state.textContent = error.type; }
-    };
-    if (hint) { options.login_hint = hint; }
-    google.accounts.oauth2.initTokenClient(options).requestAccessToken();
-  });
+  }
+  const back = new URLSearchParams(location.hash.slice(1));
+  if (back.has('state')) {
+    history.replaceState(null, '', location.pathname);
+    if (back.get('state') !== sessionStorage.getItem('probe-state')) { state.textContent = 'Чужой ответ, не использую.'; }
+    else if (back.has('error')) { state.textContent = back.get('error'); }
+    else { run({ access_token: back.get('access_token'), scope: back.get('scope') }); }
+    sessionStorage.removeItem('probe-state');
+  }
 </script>
 <script src="https://accounts.google.com/gsi/client" onload="start()"></script>
 </body></html>
