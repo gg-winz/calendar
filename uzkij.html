@@ -508,7 +508,7 @@
         popup: 'Браузер не дал открыть окно Google. Разрешите всплывающие окна для этой страницы и нажмите ещё раз.',
         scopes: 'Вход выполнен, но без галочки доступа к файлам календарь не откроется. Войдите ещё раз и поставьте её.',
         box: 'Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята. Приложение увидит только свои файлы.',
-        spare: 'Окно Google не открылось или зависло? Войти без него',
+        spare: 'Войти без отдельного окна',
         again: 'Вход не завершился. Попробуйте ещё раз.',
         noGoogle: 'Не загрузился вход Google. Проверьте интернет и блокировщик рекламы, затем обновите страницу.',
         wrong: 'Вы вошли как {0}, а страница открыта для {1}. Выберите тот же аккаунт или обновите страницу.',
@@ -522,7 +522,7 @@
         popup: 'Przeglądarka zablokowała okno Google. Zezwól tej stronie na wyskakujące okna i naciśnij ponownie.',
         scopes: 'Zalogowano, ale bez zaznaczenia dostępu do plików kalendarz się nie otworzy. Zaloguj się ponownie i zaznacz to pole.',
         box: 'Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste. Aplikacja zobaczy tylko swoje pliki.',
-        spare: 'Okno Google się nie otworzyło lub zawiesiło? Zaloguj się bez niego',
+        spare: 'Zaloguj się bez osobnego okna',
         again: 'Logowanie nie zostało ukończone. Spróbuj ponownie.',
         noGoogle: 'Logowanie Google się nie załadowało. Sprawdź internet i bloker reklam, a potem odśwież stronę.',
         wrong: 'Zalogowano jako {0}, a strona jest otwarta dla {1}. Wybierz to samo konto lub odśwież stronę.',
@@ -536,7 +536,7 @@
         popup: 'The browser blocked the Google window. Allow pop-ups for this page and press again.',
         scopes: 'You are signed in, but the calendar can’t open without access to its files. Sign in again and tick that box.',
         box: 'Google will ask about access to files. Tick that box: it starts empty. The app will see only its own files.',
-        spare: 'Google window did not open or got stuck? Sign in without it',
+        spare: 'Sign in without a separate window',
         again: 'Sign-in was not completed. Please try again.',
         noGoogle: 'Google sign-in did not load. Check your connection and ad blocker, then reload the page.',
         wrong: 'You signed in as {0}, but this page is open for {1}. Choose the same account or reload the page.',
@@ -573,7 +573,7 @@
     });
     library.catch(function () {});
 
-    /** Запасной вход в этой же вкладке, если окно Google зависло или заблокировано. choose: показать список аккаунтов. */
+    /** Запасной вход в этой же вкладке, если браузер заблокировал окно Google. choose: показать список аккаунтов. */
     function leave(choose) {
       const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
       write(sessionStorage, 'calendar-login', { state: state });
@@ -726,7 +726,7 @@
       };
       const show = function (message) {
         const problem = make('p', { className: 'error', textContent: message || '' });
-        // Появляется после нажатия: зависшее окно само об этом не сообщает.
+        // Появляется, только если окно Google не открылось.
         const hint = make('p', { className: 'soft', textContent: text('box') });
         hint.style.marginTop = '14px';
         const spare = make('button', { type: 'button', className: 'small', hidden: true, textContent: text('spare') });
@@ -735,13 +735,16 @@
           node.style.cssText = 'display:block;width:100%;margin-top:12px;overflow-wrap:anywhere';
           node.addEventListener('click', function () {
             problem.textContent = '';
-            spare.hidden = false;
+            spare.hidden = true;
             spare.onclick = function () { leave(choose); };
             ask(choose).then(function (fresh) {
               token = fresh;
               write(sessionStorage, 'calendar', token);
               return enter();
-            }).catch(function (error) { problem.textContent = error.message; });
+            }).catch(function (error) {
+              problem.textContent = error.message;
+              spare.hidden = error.message !== text('popup');
+            });
           });
           return node;
         };
