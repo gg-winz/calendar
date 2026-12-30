@@ -494,10 +494,9 @@
   // Токен живёт около часа и лежит только в этой вкладке. На сервер, кроме Google, ничего не уходит.
   const gate = (function () {
     const CLIENT_ID = '387363543632-e6p7rl32b2mnmor60dp53s5ih4jftan6.apps.googleusercontent.com';
-    const DEPLOYMENT_ID = 'AKfycbwD8E8w3p2xel2qObFD1CCJ27TS4N8B3ITbIWR5mC5_E6Vl7r_E3VqmM8QqqySZbxcn';
+    const DEPLOYMENT_ID = 'AKfycby2zkZ50ac-JGYrHv_JgZa1UWGE2MPZI91AitrJO7GC7qIYgxQiHgAKZqN0FYQs9fnO';
     const SCOPES = [
-      'https://www.googleapis.com/auth/spreadsheets',
-      'https://www.googleapis.com/auth/drive',
+      'https://www.googleapis.com/auth/drive.file',
       'https://www.googleapis.com/auth/userinfo.email'
     ];
     const TEXTS = {
@@ -573,6 +572,7 @@
           client_id: CLIENT_ID,
           scope: SCOPES.join(' '),
           prompt: choose ? 'select_account' : '',
+          include_granted_scopes: false,
           callback: function (answer) {
             if (answer.error) { reject(answer.error === 'access_denied' ? new Error('') : new Error(answer.error)); return; }
             if (!google.accounts.oauth2.hasGrantedAllScopes.apply(null, [answer].concat(SCOPES))) { reject(new Error(text('scopes'))); return; }
@@ -710,7 +710,32 @@
       if (isFresh()) { enter(); } else { show(); }
     }
 
-    return { open: open, call: call, saved: saved };
+    let picker = null;
+
+    /** Окно Google со списком таблиц. Выбранную человек этим и открывает приложению: остальные оно не видит. null: ничего не выбрано. */
+    function pick() {
+      picker = picker || new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = 'https://apis.google.com/js/api.js';
+        script.onload = function () { window.gapi.load('picker', resolve); };
+        script.onerror = function () { picker = null; reject(new Error(text('noGoogle'))); };
+        document.head.append(script);
+      });
+      return Promise.all([picker, isFresh() ? null : renew()]).then(function () {
+        return new Promise(function (resolve) {
+          const kit = window.google.picker;
+          new kit.PickerBuilder()
+            .addView(new kit.DocsView(kit.ViewId.SPREADSHEETS).setMode(kit.DocsViewMode.LIST))
+            .setOAuthToken(token.value).setAppId(CLIENT_ID.split('-')[0]).setLocale(saved.language || 'en')
+            .setCallback(function (answer) {
+              if (answer.action === kit.Action.PICKED) { resolve(answer.docs[0].id); }
+              if (answer.action === kit.Action.CANCEL) { resolve(null); }
+            }).build().setVisible(true);
+        });
+      });
+    }
+
+    return { open: open, call: call, pick: pick, saved: saved };
   })();
 
   // До отрисовки страницы, чтобы тёмная тема не мигала белым.
@@ -1252,6 +1277,9 @@
     'Сохранено в таблицу': ['Saved to the spreadsheet', 'Zapisano w arkuszu'],
     'Сохранить': ['Save', 'Zapisz'],
     'Сохраняю…': ['Saving…', 'Zapisuję…'],
+    'Выбрать на Google Диске': ['Choose on Google Drive', 'Wybierz na Dysku Google'],
+    'У меня уже есть такая таблица': ['I already have this spreadsheet', 'Mam już taki arkusz'],
+    'Приложение увидит только ту таблицу, которую вы выберете.': ['The app will see only the spreadsheet you choose.', 'Aplikacja zobaczy tylko arkusz, który wybierzesz.'],
     'Ссылка на таблицу': ['Link to the spreadsheet', 'Link do arkusza'],
     'Сумма, zł': ['Amount, zł', 'Kwota, zł'],
     'Сумму уже изменили в таблице, теперь там: {0}. Чтобы заменить, нажмите ещё раз.': ['The amount was already changed in the spreadsheet and is now {0}. Press again to replace it.', 'Kwotę już zmieniono w arkuszu, teraz jest tam: {0}. Aby zastąpić, naciśnij jeszcze raz.'],
@@ -1897,7 +1925,7 @@ gate.open(function (accountLanguage) {
         counter(2),
         el('h1', { text: setup.connected ? t('Как назвать календарь') : t('Название и год') }),
         form,
-        !setup.connected && connectFields(t('У меня уже есть такая таблица, вот ссылка')),
+        !setup.connected && connectFields(t('У меня уже есть такая таблица')),
         textButton(t('Назад'), function () { read(); open(short ? 'problem' : 'language'); })
       ];
     }
@@ -1961,21 +1989,25 @@ gate.open(function (accountLanguage) {
       return [
         el('h1', { text: t('Сменить таблицу') }),
         quote(t('Прежняя таблица останется на вашем Google Диске.'), t('Она откроется вместо прежней за тот же год. Прежняя останется на вашем Google Диске.')),
-        connectFields(t('Ссылка на таблицу')),
+        connectFields(t('Приложение увидит только ту таблицу, которую вы выберете.')),
         textButton(t('Назад'), leave)
       ];
     }
 
     function connectFields(label) {
-      const link = el('input', { type: 'url', autocomplete: 'off', placeholder: 'https://docs.google.com/…' });
       const error = el('p', { class: 'error', role: 'alert' });
-      const connect = textButton(t('Подключить'), function () {
-        run(connect, t('Проверяю…'), 'connect', {
-          url: link.value.trim(), language: draft.language, name: draft.name || words().defaultName, forget: setup.state ? setup.year : null
-        }, error, t('Таблица подключена'));
+      const connect = textButton(t('Выбрать на Google Диске'), function () {
+        error.textContent = '';
+        gate.pick().then(function (id) {
+          if (!id) { return; }
+          run(connect, t('Проверяю…'), 'connect', {
+            url: 'https://docs.google.com/spreadsheets/d/' + id, language: draft.language, name: draft.name || words().defaultName,
+            forget: setup.state ? setup.year : null
+          }, error, t('Таблица подключена'));
+        }).catch(function (failure) { error.textContent = failure.message; });
       });
       return el('div', { class: 'second' }, [
-        el('label', { class: 'field' }, [label, link]),
+        el('p', { class: 'soft', text: label }),
         quote(t('Год возьмём из таблицы.'), t('Год возьмём из таблицы, а её язык станет таким же, как в приложении.')),
         error,
         connect
