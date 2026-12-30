@@ -1,60 +1,15 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Проба узкого доступа</title>
-<style>body{font:16px/1.5 system-ui;max-width:640px;margin:40px auto;padding:0 16px}button{font:inherit;padding:12px 18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}</style></head><body>
-<h1>Проба узкого доступа</h1>
-<p>Страница создаст на Диске папку «Проба узкого доступа» с двумя тестовыми таблицами. Другие файлы она не увидит.</p>
-<button id="go" disabled>Войти через Google</button> <button id="here">Войти без окна</button><p id="state" role="status"></p><pre id="out"></pre>
-<script>
-  const out = document.getElementById('out'), state = document.getElementById('state'), go = document.getElementById('go');
-  const SCOPES = ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/userinfo.email'];
-  function start() { go.disabled = false; }
-  go.addEventListener('click', function () {
-    const hint = new URLSearchParams(location.search).get('hint') === 'last' ? localStorage.getItem('probe-account') : '';
-    const options = {
-      client_id: '387363543632-e6p7rl32b2mnmor60dp53s5ih4jftan6.apps.googleusercontent.com', scope: SCOPES.join(' '), prompt: hint ? '' : 'select_account',
-      // Без этого Google добавит в токен широкие разрешения прошлой пробы, и проверка ничего не докажет.
-      include_granted_scopes: false,
-      callback: function (answer) {
-        if (answer.error) { state.textContent = answer.error; return; }
-        run(answer);
-      },
-      error_callback: function (error) { state.textContent = error.type; }
-    };
-    if (hint) { options.login_hint = hint; }
-    google.accounts.oauth2.initTokenClient(options).requestAccessToken();
-  });
-  // Вход без всплывающего окна: Google возвращает сюда же с токеном после #.
-  document.getElementById('here').addEventListener('click', function () {
-    const mark = crypto.randomUUID();
-    sessionStorage.setItem('probe-state', mark);
-    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
-      client_id: '387363543632-e6p7rl32b2mnmor60dp53s5ih4jftan6.apps.googleusercontent.com', redirect_uri: location.origin + location.pathname, response_type: 'token',
-      scope: SCOPES.join(' '), include_granted_scopes: 'false', prompt: 'select_account', state: mark
-    });
-  });
-  function run(answer) {
-        state.textContent = 'Проверяю, до минуты…';
-        fetch('https://script.googleapis.com/v1/scripts/AKfycbzrmNUDZZJzXWSscX_I05RHJ11RcdmEGvBaUghCvl5TZoM57DDhDjYeFWnEcCv4NblV8A:run', {
-          method: 'POST', headers: { Authorization: 'Bearer ' + answer.access_token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ function: 'probe' })
-        }).then(function (response) { return response.json(); }).then(function (body) {
-          const text = body.response ? JSON.stringify(JSON.parse(body.response.result), null, 1) : JSON.stringify(body, null, 1);
-          const log = body.response ? JSON.parse(body.response.result).log : [];
-          if (log[0]) { localStorage.setItem('probe-account', log[0].value.split(' / ')[0]); }
-          localStorage.setItem('probe', JSON.stringify({ scope: answer.scope, text: text }));
-          out.textContent = 'scope: ' + answer.scope + '\n' + text;
-          state.textContent = 'Готово. Результат ниже, присылать его не нужно.';
-        }).catch(function (error) { state.textContent = String(error); });
-  }
-  const back = new URLSearchParams(location.hash.slice(1));
-  if (back.has('state')) {
-    history.replaceState(null, '', location.pathname);
-    if (back.get('state') !== sessionStorage.getItem('probe-state')) { state.textContent = 'Чужой ответ, не использую.'; }
-    else if (back.has('error')) { state.textContent = back.get('error'); }
-    else { run({ access_token: back.get('access_token'), scope: back.get('scope') }); }
-    sessionStorage.removeItem('probe-state');
-  }
-</script>
-<script src="https://accounts.google.com/gsi/client" onload="start()"></script>
-</body></html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Salary Calendar</title>
+<link rel="canonical" href="https://salary-calendar.github.io/">
+<meta http-equiv="refresh" content="0; url=https://salary-calendar.github.io/">
+<style>body{font:18px/1.5 system-ui,sans-serif;margin:15vh auto;max-width:520px;padding:0 20px;color-scheme:light dark}</style>
+</head>
+<body>
+<p>Календарь переехал: <a href="https://salary-calendar.github.io/">https://salary-calendar.github.io/</a></p>
+</body>
+</html>
