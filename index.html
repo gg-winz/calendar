@@ -506,7 +506,10 @@
         wait: 'Загружаю календарь…', expired: 'Нужно подтвердить вход', expiredText: 'Google просит подтверждать вход примерно раз в час. Введённое не потеряется.',
         cancel: 'Отмена', notRenewed: 'Вход не подтверждён, запись не сделана. Попробуйте ещё раз.',
         popup: 'Браузер не дал открыть окно Google. Разрешите всплывающие окна для этой страницы и нажмите ещё раз.',
-        scopes: 'Для работы нужны все разрешения. Нажмите ещё раз и отметьте все галочки.',
+        scopes: 'Вход выполнен, но без галочки доступа к файлам календарь не откроется. Войдите ещё раз и поставьте её.',
+        box: 'Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята. Приложение увидит только свои файлы.',
+        spare: 'Окно Google не открылось или зависло? Войти без него',
+        again: 'Вход не завершился. Попробуйте ещё раз.',
         noGoogle: 'Не загрузился вход Google. Проверьте интернет и блокировщик рекламы, затем обновите страницу.',
         wrong: 'Вы вошли как {0}, а страница открыта для {1}. Выберите тот же аккаунт или обновите страницу.',
         denied: 'Google не выполнил запрос ({0}). {1}', slow: 'Google не ответил вовремя. Обновите страницу.'
@@ -517,7 +520,10 @@
         wait: 'Ładuję kalendarz…', expired: 'Potwierdź logowanie', expiredText: 'Google prosi o potwierdzenie mniej więcej raz na godzinę. Wpisane dane nie przepadną.',
         cancel: 'Anuluj', notRenewed: 'Logowanie nie zostało potwierdzone, nic nie zapisano. Spróbuj ponownie.',
         popup: 'Przeglądarka zablokowała okno Google. Zezwól tej stronie na wyskakujące okna i naciśnij ponownie.',
-        scopes: 'Potrzebne są wszystkie uprawnienia. Naciśnij ponownie i zaznacz wszystkie pola.',
+        scopes: 'Zalogowano, ale bez zaznaczenia dostępu do plików kalendarz się nie otworzy. Zaloguj się ponownie i zaznacz to pole.',
+        box: 'Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste. Aplikacja zobaczy tylko swoje pliki.',
+        spare: 'Okno Google się nie otworzyło lub zawiesiło? Zaloguj się bez niego',
+        again: 'Logowanie nie zostało ukończone. Spróbuj ponownie.',
         noGoogle: 'Logowanie Google się nie załadowało. Sprawdź internet i bloker reklam, a potem odśwież stronę.',
         wrong: 'Zalogowano jako {0}, a strona jest otwarta dla {1}. Wybierz to samo konto lub odśwież stronę.',
         denied: 'Google nie wykonał żądania ({0}). {1}', slow: 'Google nie odpowiedział na czas. Odśwież stronę.'
@@ -528,7 +534,10 @@
         wait: 'Loading your calendar…', expired: 'Confirm your sign-in', expiredText: 'Google asks for this about once an hour. What you entered is kept.',
         cancel: 'Cancel', notRenewed: 'Sign-in was not confirmed and nothing was saved. Please try again.',
         popup: 'The browser blocked the Google window. Allow pop-ups for this page and press again.',
-        scopes: 'All permissions are needed. Press again and tick every box.',
+        scopes: 'You are signed in, but the calendar can’t open without access to its files. Sign in again and tick that box.',
+        box: 'Google will ask about access to files. Tick that box: it starts empty. The app will see only its own files.',
+        spare: 'Google window did not open or got stuck? Sign in without it',
+        again: 'Sign-in was not completed. Please try again.',
         noGoogle: 'Google sign-in did not load. Check your connection and ad blocker, then reload the page.',
         wrong: 'You signed in as {0}, but this page is open for {1}. Choose the same account or reload the page.',
         denied: 'Google did not run the request ({0}). {1}', slow: 'Google did not answer in time. Reload the page.'
@@ -563,6 +572,34 @@
       document.head.append(script);
     });
     library.catch(function () {});
+
+    /** Запасной вход в этой же вкладке, если окно Google зависло или заблокировано. choose: показать список аккаунтов. */
+    function leave(choose) {
+      const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+      write(sessionStorage, 'calendar-login', { state: state });
+      const query = new URLSearchParams({
+        client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, ''),
+        response_type: 'token', scope: SCOPES.join(' '), include_granted_scopes: 'false', state: state
+      });
+      if (choose) { query.set('prompt', 'select_account'); } else { query.set('login_hint', saved.account); }
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + query);
+    }
+
+    /** Ответ Google после входа в этой вкладке. Возвращает текст ошибки или пустую строку. */
+    function arrive() {
+      const answer = new URLSearchParams(location.hash.slice(1));
+      if (!answer.has('state')) { return ''; }
+      history.replaceState(null, '', location.pathname);  // токен не должен остаться в адресе
+      const expected = read(sessionStorage, 'calendar-login').state;
+      sessionStorage.removeItem('calendar-login');
+      if (!expected || answer.get('state') !== expected) { return isFresh() ? '' : text('again'); }
+      if (answer.has('error')) { return isFresh() ? '' : text('again'); }
+      const given = (answer.get('scope') || '').split(' ');
+      if (!SCOPES.every(function (scope) { return given.includes(scope); })) { return text('scopes'); }
+      token = { value: answer.get('access_token'), until: Date.now() + Number(answer.get('expires_in')) * 1000 };
+      write(sessionStorage, 'calendar', token);
+      return '';
+    }
 
     /** Окно Google. Вызывать прямо из нажатия, иначе браузер его заблокирует. choose: показать список аккаунтов. */
     function ask(choose) {
@@ -689,11 +726,17 @@
       };
       const show = function (message) {
         const problem = make('p', { className: 'error', textContent: message || '' });
+        // Появляется после нажатия: зависшее окно само об этом не сообщает.
+        const hint = make('p', { className: 'soft', textContent: text('box') });
+        hint.style.marginTop = '14px';
+        const spare = make('button', { type: 'button', className: 'small', hidden: true, textContent: text('spare') });
         const button = function (label, choose, look) {
           const node = make('button', { type: 'button', className: look, textContent: label });
           node.style.cssText = 'display:block;width:100%;margin-top:12px;overflow-wrap:anywhere';
           node.addEventListener('click', function () {
             problem.textContent = '';
+            spare.hidden = false;
+            spare.onclick = function () { leave(choose); };
             ask(choose).then(function (fresh) {
               token = fresh;
               write(sessionStorage, 'calendar', token);
@@ -702,12 +745,13 @@
           });
           return node;
         };
-        place.replaceChildren.apply(place, [make('h1', { textContent: text('title') }), make('p', { textContent: text('intro') })]
-          .concat(saved.account ? [button(text('go', saved.account), false, 'primary'), button(text('other'), true, '')] : [button(text('login'), true, 'primary')])
-          .concat(problem));
-        library.catch(function (error) { problem.textContent = error.message; });
+        place.replaceChildren.apply(place, [make('h1', { textContent: text('title') }), make('p', { textContent: text('intro') }), problem]
+          .concat(saved.account ? [button(text('go', saved.account), false, 'primary'), button(text('other'), true, '')] : [button(text('login'), true, 'primary')], spare)
+          .concat(hint));
+        library.catch(function (error) { problem.textContent = error.message; spare.hidden = false; spare.onclick = function () { leave(!saved.account); }; });
       };
-      if (isFresh()) { enter(); } else { show(); }
+      const trouble = arrive();
+      if (!trouble && isFresh()) { enter(); } else { show(trouble); }
     }
 
     let picker = null;
