@@ -195,6 +195,38 @@
 
   .message { padding: 48px 12px; text-align: center; }
   .message button { margin-top: 14px; }
+
+  /* Экран входа */
+  :root { --go: #0d6b50; --go-over: #0a5841; }
+  :root[data-theme="dark"] { --go: #1e7a5e; --go-over: #25906f; }
+  .enter {
+    display: grid; justify-items: center; gap: 6px; width: min(400px, 100%); margin: 0 auto; padding: 28px 20px 20px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  }
+  .enter h1 { font-size: 22px; line-height: 1.25; text-wrap: balance; }
+  .enter .who { margin-top: 14px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  .enter .mail { color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
+  .enter .icon { width: 22px; height: 22px; }
+  .enter .logo { width: 48px; height: 48px; color: var(--accent); }
+  .enter .intro { margin-top: 4px; color: var(--soft); font-size: 15px; text-wrap: pretty; }
+  .enter .error { margin-top: 8px; font-size: 15px; }
+  .enter .error:empty { display: none; }
+  .enter button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin-top: 10px; padding: 0 16px; border-radius: 12px; font-weight: 600; }
+  .enter .go { margin-top: 18px; background: var(--go); color: #fff; }
+  .enter .go:hover { background: var(--go-over); }
+  .enter .google { margin-top: 18px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+  .enter .google:hover { background: #f2f5f4; }
+  .enter .other { border: 1px solid var(--line); background: var(--bg); }
+  .enter .other:hover { border-color: var(--accent); }
+  .enter .other .icon { color: var(--accent); }
+  .enter .spare { color: var(--accent); }
+  .enter .tip { display: flex; gap: 10px; width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; text-align: left; }
+  .enter .tip .icon { width: 20px; height: 20px; }
+  .face { flex: none; display: grid; place-items: center; width: var(--size); height: var(--size); overflow: hidden; border-radius: 50%; background: var(--go); color: #fff; font-size: calc(var(--size) * .45); font-weight: 600; line-height: 1; }
+  .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .menu-top .account { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .menu-top #account-change { display: flex; align-items: center; gap: 6px; width: auto; padding: 0; font-weight: 600; white-space: nowrap; border-radius: 8px; }
+  .menu-top #account-change .icon { width: 20px; height: 20px; }
   #toast {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px;
@@ -502,12 +534,13 @@
     const TEXTS = {
       ru: {
         title: 'Календарь смен и зарплаты', intro: 'Войдите в тот аккаунт Google, где лежит ваш календарь. Если календаря ещё нет, он появится там.',
-        login: 'Войти через Google', go: 'Продолжить: {0}', other: 'Выбрать другой аккаунт', change: 'Сменить аккаунт',
+        login: 'Войти через Google', go: 'Продолжить: {0}', on: 'Продолжить', other: 'Выбрать другой аккаунт', change: 'Сменить аккаунт',
         wait: 'Загружаю календарь…', expired: 'Нужно подтвердить вход', expiredText: 'Google просит подтверждать вход примерно раз в час. Введённое не потеряется.',
         cancel: 'Отмена', notRenewed: 'Вход не подтверждён, запись не сделана. Попробуйте ещё раз.',
         popup: 'Браузер не дал открыть окно Google. Разрешите всплывающие окна для этой страницы и нажмите ещё раз.',
         scopes: 'Вход выполнен, но без галочки доступа к файлам календарь не откроется. Войдите ещё раз и поставьте её.',
         box: 'Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята. Приложение увидит только свои файлы.',
+        boxNew: 'Для нового аккаунта Google спросит про доступ к файлам. Поставьте там галочку: сначала она снята.',
         spare: 'Войти без отдельного окна',
         again: 'Вход не завершился. Попробуйте ещё раз.',
         noGoogle: 'Не загрузился вход Google. Проверьте интернет и блокировщик рекламы, затем обновите страницу.',
@@ -516,12 +549,13 @@
       },
       pl: {
         title: 'Kalendarz zmian i wynagrodzenia', intro: 'Zaloguj się na konto Google, na którym jest Twój kalendarz. Jeśli jeszcze go nie masz, powstanie właśnie tam.',
-        login: 'Zaloguj się przez Google', go: 'Kontynuuj: {0}', other: 'Wybierz inne konto', change: 'Zmień konto',
+        login: 'Zaloguj się przez Google', go: 'Kontynuuj: {0}', on: 'Kontynuuj', other: 'Wybierz inne konto', change: 'Zmień konto',
         wait: 'Ładuję kalendarz…', expired: 'Potwierdź logowanie', expiredText: 'Google prosi o potwierdzenie mniej więcej raz na godzinę. Wpisane dane nie przepadną.',
         cancel: 'Anuluj', notRenewed: 'Logowanie nie zostało potwierdzone, nic nie zapisano. Spróbuj ponownie.',
         popup: 'Przeglądarka zablokowała okno Google. Zezwól tej stronie na wyskakujące okna i naciśnij ponownie.',
         scopes: 'Zalogowano, ale bez zaznaczenia dostępu do plików kalendarz się nie otworzy. Zaloguj się ponownie i zaznacz to pole.',
         box: 'Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste. Aplikacja zobaczy tylko swoje pliki.',
+        boxNew: 'Przy nowym koncie Google zapyta o dostęp do plików. Zaznacz to pole: na początku jest puste.',
         spare: 'Zaloguj się bez osobnego okna',
         again: 'Logowanie nie zostało ukończone. Spróbuj ponownie.',
         noGoogle: 'Logowanie Google się nie załadowało. Sprawdź internet i bloker reklam, a potem odśwież stronę.',
@@ -530,12 +564,13 @@
       },
       en: {
         title: 'Shift and pay calendar', intro: 'Sign in to the Google account that holds your calendar. If you don’t have one yet, it will be created there.',
-        login: 'Sign in with Google', go: 'Continue: {0}', other: 'Choose another account', change: 'Switch account',
+        login: 'Sign in with Google', go: 'Continue: {0}', on: 'Continue', other: 'Choose another account', change: 'Switch account',
         wait: 'Loading your calendar…', expired: 'Confirm your sign-in', expiredText: 'Google asks for this about once an hour. What you entered is kept.',
         cancel: 'Cancel', notRenewed: 'Sign-in was not confirmed and nothing was saved. Please try again.',
         popup: 'The browser blocked the Google window. Allow pop-ups for this page and press again.',
         scopes: 'You are signed in, but the calendar can’t open without access to its files. Sign in again and tick that box.',
         box: 'Google will ask about access to files. Tick that box: it starts empty. The app will see only its own files.',
+        boxNew: 'For a new account Google will ask about access to files. Tick that box: it starts empty.',
         spare: 'Sign in without a separate window',
         again: 'Sign-in was not completed. Please try again.',
         noGoogle: 'Google sign-in did not load. Check your connection and ad blocker, then reload the page.',
@@ -551,7 +586,7 @@
       try { store.setItem(key, JSON.stringify(value)); } catch (error) { /* Без хранилища вход просто не запомнится. */ }
     }
 
-    const saved = read(localStorage, 'calendar');  // { account, theme, language }, секретов нет
+    const saved = read(localStorage, 'calendar');  // { account, theme, language, name, photo }, секретов нет
     let token = read(sessionStorage, 'calendar');  // { value, until }
     let renewing = null;
     let google = null;
@@ -650,6 +685,47 @@
       return node;
     }
 
+    const PICTURES = {
+      other: '<path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-6 2c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H8v-1.5c0-1.99 4-3 6-3s6 1.01 6 3V16z"/>',
+      tip: '<path d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/>',
+      logo: '<path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5zm5.6 10.4-3-3L9 14l1.6 1.6 4.4-4.4 1.4 1.4-5.8 5.8z"/>',
+      google: '<g transform="scale(.5)"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></g>'
+    };
+
+    function picture(name, look) {
+      const box = document.createElement('template');
+      box.innerHTML = '<svg class="icon' + (look ? ' ' + look : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + PICTURES[name] + '</svg>';
+      return box.content.firstChild;
+    }
+
+    /** Фото аккаунта, а если его нет или оно не загрузилось, первая буква. */
+    function face(size) {
+      const letter = (saved.name || saved.account || '?').trim().charAt(0).toUpperCase();
+      const box = make('span', { className: 'face', textContent: letter });
+      box.style.setProperty('--size', size + 'px');
+      box.setAttribute('aria-hidden', 'true');
+      if (saved.photo) {
+        const image = make('img', { alt: '', referrerPolicy: 'no-referrer' });
+        image.onload = function () { box.replaceChildren(image); };
+        image.src = saved.photo;
+      }
+      return box;
+    }
+
+    /** Имя и фото владельца Диска. Хватает уже выданного доступа. Не вышло: остаётся буква. */
+    function meet() {
+      const account = saved.account;
+      return fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,photoLink,emailAddress)', { headers: { Authorization: 'Bearer ' + token.value } })
+        .then(function (response) { return response.ok ? response.json() : {}; })
+        .then(function (body) {
+          const user = body.user;
+          if (!user || user.emailAddress !== account || saved.account !== account) { return; }
+          saved.name = user.displayName || '';
+          saved.photo = /^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(user.photoLink) ? user.photoLink : '';
+          write(localStorage, 'calendar', saved);
+        }).catch(function () {});
+    }
+
     /** Час прошёл. Спрашивает вход поверх открытых окон, чтобы введённое осталось на месте. */
     function renew() {
       if (renewing) { return renewing; }
@@ -709,12 +785,18 @@
       const enter = function () {
         place.textContent = text('wait');
         return start(token.value).then(function (hello) {
+          if (hello.account !== saved.account) { delete saved.name; delete saved.photo; }
           Object.assign(saved, hello);
           write(localStorage, 'calendar', saved);
           document.documentElement.lang = saved.language || document.documentElement.lang;
-          document.getElementById('menu-account').textContent = saved.account;
+          const account = document.getElementById('menu-account');
+          account.textContent = saved.account;
+          const row = make('span', { className: 'account' });
+          account.replaceWith(row);
+          row.append(face(40), account);
+          meet().then(function () { row.firstChild.replaceWith(face(40)); });
           const button = document.getElementById('account-change');
-          button.textContent = text('change');
+          button.replaceChildren(picture('other'), text('change'));
           button.addEventListener('click', function () {
             change().catch(function (error) { if (error.message) { button.textContent = error.message; } });
           });
@@ -727,12 +809,9 @@
       const show = function (message) {
         const problem = make('p', { className: 'error', textContent: message || '' });
         // Появляется, только если окно Google не открылось.
-        const hint = make('p', { className: 'soft', textContent: text('box') });
-        hint.style.marginTop = '14px';
-        const spare = make('button', { type: 'button', className: 'small', hidden: true, textContent: text('spare') });
-        const button = function (label, choose, look) {
-          const node = make('button', { type: 'button', className: look, textContent: label });
-          node.style.cssText = 'display:block;width:100%;margin-top:12px;overflow-wrap:anywhere';
+        const spare = make('button', { type: 'button', className: 'spare', hidden: true, textContent: text('spare') });
+        const button = function (label, choose, look, image) {
+          const node = make('button', { type: 'button', className: look }, image ? [picture(image), label] : [label]);
           node.addEventListener('click', function () {
             problem.textContent = '';
             spare.hidden = true;
@@ -748,9 +827,18 @@
           });
           return node;
         };
-        place.replaceChildren.apply(place, [make('h1', { textContent: text('title') }), make('p', { textContent: text('intro') }), problem]
-          .concat(saved.account ? [button(text('go', saved.account), false, 'primary'), button(text('other'), true, '')] : [button(text('login'), true, 'primary')], spare)
-          .concat(hint));
+        const title = make('h1', { textContent: text('title') });
+        const tip = make('p', { className: 'tip' }, [picture('tip'), make('span', { textContent: text(saved.account ? 'boxNew' : 'box') })]);
+        const parts = saved.account ? [
+          title, make('span', { style: 'height:8px' }), face(72),
+          make('p', { className: saved.name ? 'who' : 'who mail', textContent: saved.name || saved.account }),
+          saved.name ? make('p', { className: 'mail', textContent: saved.account }) : '',
+          problem, button(text('on'), false, 'go'), button(text('other'), true, 'other', 'other')
+        ] : [
+          picture('logo', 'logo'), title, make('p', { className: 'intro', textContent: text('intro') }),
+          problem, button(text('login'), true, 'google', 'google')
+        ];
+        place.replaceChildren(make('div', { className: 'enter' }, parts.filter(Boolean).concat(spare, tip)));
         library.catch(function (error) { problem.textContent = error.message; spare.hidden = false; spare.onclick = function () { leave(!saved.account); }; });
       };
       const trouble = arrive();
@@ -990,7 +1078,7 @@
 
 <dialog id="menu-dialog" class="drawer" aria-labelledby="menu-title">
   <div class="menu-top">
-    <div><h2 id="menu-title" tabindex="-1" autofocus></h2><p class="soft" id="menu-year"></p><p class="soft" id="menu-account"></p><button type="button" class="small" id="account-change" style="white-space:nowrap;padding:0"></button></div>
+    <div><h2 id="menu-title" tabindex="-1" autofocus></h2><p class="soft" id="menu-year"></p><p class="soft" id="menu-account"></p><button type="button" class="small" id="account-change"></button></div>
     <button type="button" id="theme-switch" role="switch" aria-label="Тёмная тема"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.37 5.51A7.35 7.35 0 0 0 9.1 7.5c0 4.08 3.32 7.4 7.4 7.4.68 0 1.35-.09 1.99-.27A7.014 7.014 0 0 1 12 19c-3.86 0-7-3.14-7-7 0-2.93 1.81-5.45 4.37-6.49zM12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button type="button" data-close aria-label="Закрыть"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></button>
   </div>
