@@ -4322,8 +4322,15 @@ gate.open(function (accountLanguage) {
     }
     if (command !== 'create' || !state.api.template) { askApi(command); return; }
     $('api-error').textContent = '';
-    gate.pick(state.api.template).then(function (id) { if (id) { askApi(command); } })
-      .catch(function (error) { $('api-error').textContent = errorText(error); });
+    // Окно Google лежит в самой странице, поверх открытого dialog его не нажать.
+    $('api-dialog').close();
+    gate.pick(state.api.template).then(function (id) {
+      $('api-dialog').showModal();
+      if (id) { askApi(command); }
+    }, function (error) {
+      $('api-dialog').showModal();
+      $('api-error').textContent = errorText(error);
+    });
   }
 
   function askApi(command) {
